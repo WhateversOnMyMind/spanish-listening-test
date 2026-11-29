@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>스페인어 듣기 평가</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>스페인어 듣기 평가</h1>
+  <p class="sub">Lección 10 – 12 · 10문장 · 듣기 이해 + 한국어 번역</p>
+</header>
+
+<main>
+  <!-- 시작 화면 -->
+  <section id="screen-start" class="screen">
+    <div class="card">
+      <h2>시험 안내</h2>
+      <ol class="guide">
+        <li>스페인어 문장 10개가 무작위로 출제됩니다. 각 문장은 정해진 횟수만큼 들을 수 있습니다.</li>
+        <li>들은 문장을 <b>스페인어로 받아쓰고</b>, <b>한국어로 번역</b>하세요.</li>
+        <li>제출하면 원문과 모범 번역이 공개되고, 아래 채점 기준표에 따라 문장마다 두 항목을 채점합니다.</li>
+        <li>문장당 10점 × 10문장 = 100점 만점, 최종 점수는 ×0.5 (50점 만점)입니다.</li>
+      </ol>
+
+      <div class="form">
+        <label>이름 <input id="in-name" type="text" placeholder="(선택)" autocomplete="off"></label>
+        <fieldset>
+          <legend>출제 범위</legend>
+          <label class="chk"><input type="checkbox" name="lesson" value="10" checked> Lección 10</label>
+          <label class="chk"><input type="checkbox" name="lesson" value="11" checked> Lección 11</label>
+          <label class="chk"><input type="checkbox" name="lesson" value="12" checked> Lección 12</label>
+        </fieldset>
+        <label>문장당 재생 횟수
+          <select id="in-plays">
+            <option value="2">2회</option>
+            <option value="3" selected>3회</option>
+            <option value="5">5회</option>
+            <option value="0">제한 없음</option>
+          </select>
+        </label>
+      </div>
+      <p id="start-msg" class="msg"></p>
+      <div class="actions">
+        <button id="btn-start" class="primary">시험 시작</button>
+        <button id="btn-resume" class="ghost" hidden>이어서 하기</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>채점 기준</h2>
+      <div id="rubric-table"></div>
+    </div>
+  </section>
+
+  <!-- 시험 화면 -->
+  <section id="screen-test" class="screen" hidden>
+    <div class="card">
+      <div class="q-head">
+        <span id="q-num" class="q-num"></span>
+        <div id="q-dots" class="dots"></div>
+      </div>
+
+      <div class="player">
+        <button id="btn-play" class="play" aria-label="재생">▶ 듣기</button>
+        <span id="plays-left" class="plays"></span>
+      </div>
+
+      <label class="field">받아쓰기 (들은 스페인어 문장)
+        <textarea id="in-es" rows="2" lang="es" spellcheck="false" autocomplete="off"></textarea>
+      </label>
+      <div class="accent-keys" aria-label="특수 문자 입력">
+        <button type="button">á</button><button type="button">é</button><button type="button">í</button><button type="button">ó</button><button type="button">ú</button><button type="button">ñ</button><button type="button">ü</button><button type="button">¿</button><button type="button">¡</button>
+      </div>
+      <label class="field">한국어 번역
+        <textarea id="in-ko" rows="2" lang="ko" spellcheck="false" autocomplete="off"></textarea>
+      </label>
+
+      <div class="actions spread">
+        <button id="btn-prev" class="ghost">← 이전</button>
+        <button id="btn-next" class="primary">다음 →</button>
+      </div>
+    </div>
+    <p class="hint">답안은 이 브라우저에 자동 저장됩니다. 마지막 문항에서 <b>제출</b>을 누르세요.</p>
+  </section>
+
+  <!-- 채점 화면 -->
+  <section id="screen-grade" class="screen" hidden>
+    <div id="score-bar" class="score-bar"></div>
+    <p class="hint">각 문장에서 원문·모범 번역과 비교해 두 항목의 점수를 고르세요. 듣기 점수는 받아쓰기 일치율로 미리 제안되며, 직접 바꿀 수 있습니다.</p>
+    <div id="grade-list"></div>
+    <div class="actions">
+      <button id="btn-print" class="ghost">인쇄 / PDF 저장</button>
+      <button id="btn-restart" class="primary">새 시험</button>
+    </div>
+  </section>
+</main>
+
+<script src="data/sentences.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
