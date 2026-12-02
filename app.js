@@ -3,9 +3,8 @@
 
   var N_QUESTIONS = 10;
   var STORE_KEY = "spanish-listening-test-v1";
-  // segment boundaries in data/sentences.js already sit in silence
-  var PAD_BEFORE = 0, PAD_AFTER = 0.05;
-  var NUMS = { "1": "una", "5": "cinco", "6": "seis", "7": "siete", "8": "ocho", "9": "nueve" };
+  var esc = SLT.esc, shuffle = SLT.shuffle, getAudio = SLT.getAudio, playSegment = SLT.playSegment,
+      stopAudio = SLT.stopAudio, diffWords = SLT.diffWords;
 
   var RUBRIC = {
     lis: {
@@ -49,19 +48,6 @@
     return null;
   }
 
-  /* ---------- helpers ---------- */
-  function esc(t) {
-    return String(t).replace(/[&<>"']/g, function (c) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
-    });
-  }
-  function shuffle(a) {
-    for (var i = a.length - 1; i > 0; i--) {
-      var j = Math.floor(Math.random() * (i + 1));
-      var t = a[i]; a[i] = a[j]; a[j] = t;
-    }
-    return a;
-  }
   function show(name) {
     ["start", "test", "grade"].forEach(function (n) { $("screen-" + n).hidden = n !== name; });
     window.scrollTo(0, 0);
@@ -83,49 +69,6 @@
       if (!added) break;
     }
     return shuffle(out);
-  }
-
-  /* ---------- audio ---------- */
-  var audios = {};
-  var playing = null;
-  function getAudio(file) {
-    if (!audios[file]) {
-      var a = new Audio("audio/" + file);
-      a.preload = "auto";
-      audios[file] = a;
-    }
-    return audios[file];
-  }
-  function stopAudio() {
-    if (playing) {
-      var p = playing;
-      playing = null;
-      p.audio.pause();
-      clearInterval(p.timer);
-      p.audio.removeEventListener("timeupdate", p.check);
-      if (p.onEnd) p.onEnd();
-    }
-  }
-  function playSegment(s, onEnd) {
-    stopAudio();
-    var a = getAudio(s.file);
-    var p = { audio: a, timer: 0, check: null, onEnd: onEnd };
-    playing = p;
-    // interval + timeupdate (not requestAnimationFrame) so the stop still fires in a background tab
-    p.check = function () {
-      if (playing !== p) return;
-      if (a.currentTime >= s.end + PAD_AFTER || a.ended) stopAudio();
-    };
-    function start() {
-      if (playing !== p) return;
-      a.currentTime = Math.max(0, s.start - PAD_BEFORE);
-      var pr = a.play();
-      if (pr && pr.catch) pr.catch(function () { if (playing === p) stopAudio(); });
-      a.addEventListener("timeupdate", p.check);
-      p.timer = setInterval(p.check, 20);
-    }
-    if (a.readyState >= 1) start();
-    else a.addEventListener("loadedmetadata", start, { once: true });
   }
 
   /* ---------- rubric table ---------- */
@@ -198,7 +141,7 @@
     var it = state.items[state.cur];
     var left = playsLeft(it);
     var btn = $("btn-play");
-    var isPlaying = playing && btn.classList.contains("playing");
+    var isPlaying = SLT.isPlaying() && btn.classList.contains("playing");
     btn.disabled = !isPlaying && left <= 0;
     $("plays-left").textContent = state.plays === 0 ? "재생 횟수 제한 없음"
       : "남은 재생 횟수: " + Math.max(0, left) + " / " + state.plays;
@@ -246,32 +189,6 @@
     renderGrade();
   }
 
-  /* ---------- dictation comparison ---------- */
-  function norm(w) {
-    var n = w.toLowerCase().replace(/ñ/g, "\u0001").normalize("NFD").replace(/[̀-ͯ]/g, "")
-      .replace(/\u0001/g, "ñ").replace(/[^a-z0-9ñ]/g, "");
-    return NUMS[n] || n;
-  }
-  function tokens(t) {
-    return t.split(/\s+/).map(function (w) { return { raw: w, n: norm(w) }; })
-      .filter(function (w) { return w.n; });
-  }
-  function diffWords(ref, hyp) {
-    var R = tokens(ref), H = tokens(hyp), n = R.length, m = H.length;
-    var dp = [];
-    for (var i = 0; i <= n; i++) { dp.push(new Array(m + 1).fill(0)); }
-    for (i = n - 1; i >= 0; i--)
-      for (var j = m - 1; j >= 0; j--)
-        dp[i][j] = R[i].n === H[j].n ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
-    var ops = []; i = 0; j = 0;
-    while (i < n || j < m) {
-      if (i < n && j < m && R[i].n === H[j].n) { ops.push(["hit", R[i].raw]); i++; j++; }
-      else if (j < m && (i >= n || dp[i][j + 1] >= dp[i + 1][j])) { ops.push(["extra", H[j].raw]); j++; }
-      else { ops.push(["miss", R[i].raw]); i++; }
-    }
-    var lcs = dp[0][0];
-    return { ops: ops, f1: n + m ? (2 * lcs) / (n + m) : 0, hyp: m };
-  }
   function suggestListening(it, s) {
     if (!it.es.trim()) return it.ko.trim() ? null : 0;
     var f = diffWords(s.es, it.es).f1;
@@ -285,10 +202,7 @@
     state.items.forEach(function (it, idx) {
       var s = byId[it.id];
       var d = it.es.trim() ? diffWords(s.es, it.es) : null;
-      var diffHtml = d ? d.ops.map(function (o) {
-        return '<span class="' + o[0] + '">' + esc(o[1]) + "</span>";
-      }).join(" ") + '<span class="acc">일치율 ' + Math.round(d.f1 * 100) + "%</span>"
-        : '<span class="empty">(받아쓰기 없음)</span>';
+      var diffHtml = d ? SLT.diffHtml(d) : '<span class="empty">(받아쓰기 없음)</span>';
       var sug = suggestListening(it, s);
       h += '<div class="card g-item" data-i="' + idx + '">';
       h += "<h3>" + (idx + 1) + '. <button type="button" class="ghost mini" data-replay="' + idx + '">▶ 다시 듣기</button>' +
@@ -359,16 +273,7 @@
 
   var lastFocus = $("in-es");
   $("in-es").addEventListener("focus", function () { lastFocus = $("in-es"); });
-  document.querySelector(".accent-keys").addEventListener("mousedown", function (e) { e.preventDefault(); });
-  document.querySelector(".accent-keys").addEventListener("click", function (e) {
-    if (e.target.tagName !== "BUTTON") return;
-    var ta = lastFocus, ch = e.target.textContent;
-    var a = ta.selectionStart, b = ta.selectionEnd;
-    ta.value = ta.value.slice(0, a) + ch + ta.value.slice(b);
-    ta.selectionStart = ta.selectionEnd = a + ch.length;
-    ta.focus();
-    storeAnswer();
-  });
+  SLT.wireAccentKeys(document.querySelector(".accent-keys"), function () { return lastFocus; }, storeAnswer);
 
   $("grade-list").addEventListener("change", function (e) {
     var t = e.target;

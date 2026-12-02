@@ -1,10 +1,18 @@
 # spanish-listening-test
 
-스페인어 듣기 평가 연습 사이트 (Lección 10–12).
+스페인어 듣기 공부·평가 사이트 (Lección 10–12).
 
-**사이트:** https://whateversonmymind.github.io/spanish-listening-test/
+- **공부하기:** https://whateversonmymind.github.io/spanish-listening-test/study.html
+- **시험 보기:** https://whateversonmymind.github.io/spanish-listening-test/
 
-## 방식
+## 공부하기
+
+- **문장 듣기:** 68문장을 트랙별로 모아 보여줍니다. 문장마다 횟수 제한 없이 들을 수 있고, 스페인어·한국어를 각각 가렸다가 눌러서 하나씩 확인할 수 있습니다. **연속 재생**은 문장마다 1–3회 반복해서 차례로 들려줍니다.
+- **받아쓰기 연습:** 한 문장씩 듣고 받아쓴 뒤 **확인**(Enter)을 누르면 맞은 단어·빠진 단어와 원문, 모범 번역이 바로 나옵니다. 무작위/순서대로, 자동 재생을 고를 수 있습니다.
+- 재생 속도 0.75× / 0.9× / 1×, 출제 범위 선택, 어려운 문장 ★ 표시(★만 모아 듣기·연습 가능).
+- ★ 표시와 문장별 받아쓰기 최고 일치율은 브라우저에 저장됩니다.
+
+## 시험 보기
 
 - 출제 범위(Lección 10/11/12)에서 문장 10개를 무작위로 출제합니다. 한 오디오 트랙에서 문제가 몰리지 않게 고르게 뽑습니다.
 - 각 문장은 정해진 횟수(기본 3회)만 들을 수 있습니다.
@@ -19,7 +27,9 @@
 
 | 경로 | 내용 |
 |---|---|
-| `index.html`, `style.css`, `app.js` | 사이트 |
+| `study.html`, `study.js` | 공부하기 |
+| `index.html`, `app.js` | 시험 보기 |
+| `common.js`, `style.css` | 공통 (구간 재생, 받아쓰기 비교, 스타일) |
 | `data/sentences.js` | 문장 68개: 원문, 모범 번역, 오디오 파일, 구간(초) |
 | `audio/*.mp3` | 교과서 듣기 트랙 (Lección 10–12) |
 

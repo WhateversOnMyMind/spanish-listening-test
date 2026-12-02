@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>스페인어 듣기 공부</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <nav class="modes"><a href="study.html" class="on">공부하기</a><a href="index.html">시험 보기</a></nav>
+  <h1>스페인어 듣기 공부</h1>
+  <p class="sub">Lección 10 – 12 · 68문장 · 횟수 제한 없이 듣고, 받아쓰고, 확인하기</p>
+</header>
+
+<main>
+  <div class="card controls">
+    <div class="ctl-row">
+      <span class="ctl-lbl">범위</span>
+      <label class="chk"><input type="checkbox" name="lesson" value="10" checked> Lección 10</label>
+      <label class="chk"><input type="checkbox" name="lesson" value="11" checked> Lección 11</label>
+      <label class="chk"><input type="checkbox" name="lesson" value="12" checked> Lección 12</label>
+    </div>
+    <div class="ctl-row">
+      <span class="ctl-lbl">속도</span>
+      <span class="seg" id="rate">
+        <button type="button" data-rate="0.75">0.75×</button><button type="button" data-rate="0.9">0.9×</button><button type="button" data-rate="1" class="on">1×</button>
+      </span>
+      <label class="chk"><input type="checkbox" id="only-star"> ★ 표시한 문장만</label>
+    </div>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" data-tab="browse" class="on">문장 듣기</button>
+      <button type="button" role="tab" data-tab="drill">받아쓰기 연습</button>
+    </div>
+  </div>
+
+  <!-- 문장 듣기 -->
+  <section id="tab-browse">
+    <div class="card bar">
+      <label class="chk"><input type="checkbox" id="show-es" checked> 스페인어 보이기</label>
+      <label class="chk"><input type="checkbox" id="show-ko" checked> 한국어 보이기</label>
+      <span class="spacer"></span>
+      <label class="inline">반복
+        <select id="rep"><option value="1">1회</option><option value="2" selected>2회</option><option value="3">3회</option></select>
+      </label>
+      <button type="button" id="btn-all" class="primary">▶ 연속 재생</button>
+    </div>
+    <p class="hint">가린 문장은 눌러서 하나씩 볼 수 있습니다. ☆를 누르면 어려운 문장으로 표시되어 따로 모아 연습할 수 있습니다.</p>
+    <div id="browse-list"></div>
+  </section>
+
+  <!-- 받아쓰기 연습 -->
+  <section id="tab-drill" hidden>
+    <div class="card">
+      <div class="q-head">
+        <span id="d-num" class="q-num"></span>
+        <span class="drill-opts">
+          <label class="chk"><input type="checkbox" id="d-shuffle" checked> 무작위 순서</label>
+          <label class="chk"><input type="checkbox" id="d-auto" checked> 자동 재생</label>
+        </span>
+      </div>
+      <div id="d-empty" class="empty-note" hidden>선택한 범위에 문장이 없습니다. 범위를 넓히거나 ★ 필터를 끄세요.</div>
+      <div id="d-body">
+        <div class="player">
+          <button id="d-play" class="play">▶ 듣기</button>
+          <button id="d-star" class="ghost star-btn" title="어려운 문장으로 표시">☆</button>
+          <span id="d-src" class="plays"></span>
+        </div>
+        <label class="field">받아쓰기 (들은 스페인어 문장)
+          <textarea id="d-es" rows="2" lang="es" spellcheck="false" autocomplete="off"></textarea>
+        </label>
+        <div class="accent-keys" aria-label="특수 문자 입력">
+          <button type="button">á</button><button type="button">é</button><button type="button">í</button><button type="button">ó</button><button type="button">ú</button><button type="button">ñ</button><button type="button">ü</button><button type="button">¿</button><button type="button">¡</button>
+        </div>
+        <label class="field">한국어 번역 <span class="opt">(선택)</span>
+          <textarea id="d-ko" rows="2" lang="ko" spellcheck="false" autocomplete="off"></textarea>
+        </label>
+        <div id="d-result" class="d-result" hidden></div>
+        <div class="actions spread">
+          <button id="d-prev" class="ghost">← 이전</button>
+          <span>
+            <button id="d-check" class="primary">확인</button>
+            <button id="d-next" class="primary" hidden>다음 →</button>
+          </span>
+        </div>
+      </div>
+    </div>
+    <p class="hint">Enter = 확인 / 다음, Shift+Enter = 줄바꿈. 일치율이 가장 높았던 기록은 문장 목록에 표시됩니다.</p>
+    <div id="d-stats" class="hint"></div>
+  </section>
+</main>
+
+<script src="data/sentences.js"></script>
+<script src="common.js"></script>
+<script src="study.js"></script>
+</body>
+</html>
